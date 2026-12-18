@@ -1,0 +1,17 @@
+{
+  "itemGroup.hexcore": "Hexcore",
+  "block.hexcore.hexcore_farming": "Hexcore: Farming",
+  "block.hexcore.hexcore_storage": "Hexcore: Storage",
+  "item.hexcore.hexcore_farming": "Hexcore: Farming",
+  "item.hexcore.hexcore_farming.attuned": "Hexcore: Farming (%s)",
+  "item.hexcore.hexcore_storage": "Hexcore: Storage",
+  "entity.hexcore.bound_worker": "Hexcore Bound Worker",
+  "tooltip.hexcore.attuned": "Attuned: %s",
+  "tooltip.hexcore.unattuned": "Unattuned — craft with a seed to lock a crop",
+  "tooltip.hexcore.farming.hint": "Place above a water source. Inventory sealed — use Hexcore: Storage.",
+  "message.hexcore.farming.status_attuned": "Attuned to %s",
+  "message.hexcore.farming.status_unattuned": "Unattuned",
+  "message.hexcore.farming.sealed": "Inventory sealed. Extract with Hexcore: Storage.",
+  "message.hexcore.storage.online": "Storage Hexcore active",
+  "message.hexcore.storage.offline": "Place above a container to activate"
+}
