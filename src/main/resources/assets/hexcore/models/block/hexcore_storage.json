@@ -1,5 +1,5 @@
 {
   "textures": {
-    "particle": "minecraft:block/budding_amethyst"
+    "particle": "hexcore:block/hexcore_core"
   }
 }

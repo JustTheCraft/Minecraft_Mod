@@ -2,6 +2,7 @@ package com.justthecraft.hexcore.registry;
 
 import com.justthecraft.hexcore.HexcoreMod;
 
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -18,6 +19,13 @@ public final class ModDataComponents {
             DATA_COMPONENTS.registerComponentType(
                     "attuned_crop",
                     builder -> builder.persistent(Identifier.CODEC).networkSynchronized(Identifier.STREAM_CODEC)
+            );
+
+    /** Inventory block position bound to a Storage Hexcore for remote transfer. */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<BlockPos>> BOUND_INVENTORY =
+            DATA_COMPONENTS.registerComponentType(
+                    "bound_inventory",
+                    builder -> builder.persistent(BlockPos.CODEC).networkSynchronized(BlockPos.STREAM_CODEC)
             );
 
     private ModDataComponents() {}

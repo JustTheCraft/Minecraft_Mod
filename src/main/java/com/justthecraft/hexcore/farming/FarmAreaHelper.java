@@ -34,53 +34,52 @@ public final class FarmAreaHelper {
         return list;
     }
 
-    /** Dirt/grass → farmland in the 9×9. Returns how many blocks changed. */
-    public static int tillArea(ServerLevel level, BlockPos center) {
-        int changed = 0;
+    public static boolean canTill(BlockState state) {
+        return state.is(Blocks.DIRT) || state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.DIRT_PATH);
+    }
+
+    /** Soil positions in the 9×9 that still need tilling. */
+    public static List<BlockPos> findTillTargets(ServerLevel level, BlockPos center) {
+        List<BlockPos> targets = new ArrayList<>();
         for (BlockPos soilPos : areaSoilPositions(center)) {
-            BlockState state = level.getBlockState(soilPos);
-            if (state.is(Blocks.DIRT) || state.is(Blocks.GRASS_BLOCK) || state.is(Blocks.DIRT_PATH)) {
-                level.setBlock(soilPos, Blocks.FARMLAND.defaultBlockState().setValue(FarmlandBlock.MOISTURE, 7), 3);
-                changed++;
-                level.sendParticles(
-                        ParticleTypes.HAPPY_VILLAGER,
-                        soilPos.getX() + 0.5,
-                        soilPos.getY() + 1.05,
-                        soilPos.getZ() + 0.5,
-                        4,
-                        0.25,
-                        0.05,
-                        0.25,
-                        0.0
-                );
-                level.sendParticles(
-                        ParticleTypes.ENCHANT,
-                        soilPos.getX() + 0.5,
-                        soilPos.getY() + 1.1,
-                        soilPos.getZ() + 0.5,
-                        3,
-                        0.3,
-                        0.02,
-                        0.3,
-                        0.0
-                );
-                level.sendParticles(
-                        ParticleTypes.END_ROD,
-                        soilPos.getX() + 0.5,
-                        soilPos.getY() + 1.02,
-                        soilPos.getZ() + 0.5,
-                        1,
-                        0.15,
-                        0.0,
-                        0.15,
-                        0.01
-                );
+            if (canTill(level.getBlockState(soilPos))) {
+                targets.add(soilPos.immutable());
             }
         }
-        if (changed > 0) {
-            level.playSound(null, center, ModSounds.TILL.get(), SoundSource.BLOCKS, 0.75f, 1.0f);
+        return targets;
+    }
+
+    /** Till a single soil block. Returns true if changed. */
+    public static boolean tillOne(ServerLevel level, BlockPos soilPos) {
+        BlockState state = level.getBlockState(soilPos);
+        if (!canTill(state)) {
+            return false;
         }
-        return changed;
+        level.setBlock(soilPos, Blocks.FARMLAND.defaultBlockState().setValue(FarmlandBlock.MOISTURE, 7), 3);
+        level.sendParticles(
+                ParticleTypes.HAPPY_VILLAGER,
+                soilPos.getX() + 0.5,
+                soilPos.getY() + 1.05,
+                soilPos.getZ() + 0.5,
+                3,
+                0.2,
+                0.05,
+                0.2,
+                0.0
+        );
+        level.sendParticles(
+                ParticleTypes.ENCHANT,
+                soilPos.getX() + 0.5,
+                soilPos.getY() + 1.1,
+                soilPos.getZ() + 0.5,
+                2,
+                0.2,
+                0.02,
+                0.2,
+                0.0
+        );
+        level.playSound(null, soilPos, ModSounds.TILL.get(), SoundSource.BLOCKS, 0.35f, 1.05f);
+        return true;
     }
 
     public static List<BlockPos> findPlantTargets(ServerLevel level, BlockPos center, CropAttunement.CropInfo crop) {

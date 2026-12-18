@@ -40,7 +40,6 @@ public class HexcoreFarmingBlockEntity extends BlockEntity implements HexcoreVis
 
     private @Nullable UUID ownerUuid;
     private @Nullable Identifier attunedCrop;
-    private boolean hasTilled;
     private boolean indexed;
     private HexcoreActivity activity = HexcoreActivity.IDLE;
     private @Nullable UUID workerUuid;
@@ -79,6 +78,12 @@ public class HexcoreFarmingBlockEntity extends BlockEntity implements HexcoreVis
         this.attunedCrop = id;
         setChanged();
         syncToClient();
+    }
+
+    /** Called when fed a seed — allows a fresh till pass by the bound worker. */
+    public void resetTillState() {
+        this.scanCooldown = 0;
+        setChanged();
     }
 
     @Override
@@ -175,46 +180,27 @@ public class HexcoreFarmingBlockEntity extends BlockEntity implements HexcoreVis
             return;
         }
 
-        if (!be.hasTilled) {
-            be.activity = HexcoreActivity.TILLING;
-            FarmAreaHelper.tillArea(serverLevel, pos);
-            be.hasTilled = true;
-            be.activity = HexcoreActivity.IDLE;
-            be.setChanged();
-            be.syncToClient();
-        }
-
-        // Ambient particles + soft hum while operational
-        if (serverLevel.getGameTime() % 8 == 0) {
-            serverLevel.sendParticles(
-                    ParticleTypes.ENCHANT,
-                    pos.getX() + 0.5,
-                    pos.getY() + 0.85,
-                    pos.getZ() + 0.5,
-                    4,
-                    0.25,
-                    0.2,
-                    0.25,
-                    0.0
-            );
-            serverLevel.sendParticles(
-                    ParticleTypes.END_ROD,
-                    pos.getX() + 0.5,
-                    pos.getY() + 0.9,
-                    pos.getZ() + 0.5,
-                    1,
-                    0.15,
-                    0.1,
-                    0.15,
-                    0.0
-            );
-        }
-        if (serverLevel.getGameTime() % 80 == 0) {
-            serverLevel.playSound(null, pos, ModSounds.AMBIENT.get(), SoundSource.BLOCKS, 0.25f, 0.9f + serverLevel.getRandom().nextFloat() * 0.2f);
+        // Soft ambient FX only when attuned (on)
+        if (be.attunedCrop != null) {
+            if (serverLevel.getGameTime() % 12 == 0) {
+                serverLevel.sendParticles(
+                        ParticleTypes.ENCHANT,
+                        pos.getX() + 0.5,
+                        pos.getY() + 0.85,
+                        pos.getZ() + 0.5,
+                        2,
+                        0.2,
+                        0.15,
+                        0.2,
+                        0.0
+                );
+            }
+            if (serverLevel.getGameTime() % 100 == 0) {
+                serverLevel.playSound(null, pos, ModSounds.AMBIENT.get(), SoundSource.BLOCKS, 0.12f, 0.95f + serverLevel.getRandom().nextFloat() * 0.1f);
+            }
         }
 
         if (be.workerUuid != null) {
-            // Worker still out
             if (serverLevel.getEntity(be.workerUuid) == null) {
                 be.workerUuid = null;
                 be.activity = HexcoreActivity.IDLE;
@@ -223,6 +209,7 @@ public class HexcoreFarmingBlockEntity extends BlockEntity implements HexcoreVis
             return;
         }
 
+        // Off until fed a seed — no tilling, no worker
         if (be.attunedCrop == null) {
             return;
         }
@@ -239,26 +226,38 @@ public class HexcoreFarmingBlockEntity extends BlockEntity implements HexcoreVis
         }
         be.scanCooldown = 20;
 
+        List<BoundWorkerEntity.WorkTask> tasks = new ArrayList<>();
+
+        // Sequential tilling by the Allay (not instant area till)
+        List<BlockPos> till = FarmAreaHelper.findTillTargets(serverLevel, pos);
+        for (BlockPos p : till) {
+            tasks.add(new BoundWorkerEntity.WorkTask(p, BoundWorkerEntity.TaskType.TILL));
+        }
+
         List<BlockPos> harvest = FarmAreaHelper.findHarvestTargets(serverLevel, pos, crop);
         List<BlockPos> plant = FarmAreaHelper.findPlantTargets(serverLevel, pos, crop);
 
-        List<BoundWorkerEntity.WorkTask> tasks = new ArrayList<>();
         for (BlockPos p : harvest) {
             tasks.add(new BoundWorkerEntity.WorkTask(p, BoundWorkerEntity.TaskType.HARVEST));
         }
-        // Cap work per sortie so entity doesn't path forever
-        int plantBudget = Math.max(0, 27 - tasks.size());
-        for (int i = 0; i < plant.size() && i < plantBudget; i++) {
+        int budget = Math.max(0, 27 - tasks.size());
+        for (int i = 0; i < plant.size() && i < budget; i++) {
             tasks.add(new BoundWorkerEntity.WorkTask(plant.get(i), BoundWorkerEntity.TaskType.PLANT));
+        }
+
+        // Cap sortie size so pathing stays responsive
+        if (tasks.size() > 27) {
+            tasks = new ArrayList<>(tasks.subList(0, 27));
         }
 
         if (tasks.isEmpty()) {
             return;
         }
 
+        boolean tilling = tasks.getFirst().type() == BoundWorkerEntity.TaskType.TILL;
         BoundWorkerEntity worker = BoundWorkerEntity.create(serverLevel, pos, tasks);
         be.workerUuid = worker.getUUID();
-        be.activity = HexcoreActivity.WORKING;
+        be.activity = tilling ? HexcoreActivity.TILLING : HexcoreActivity.WORKING;
         be.setChanged();
         be.syncToClient();
     }
@@ -311,7 +310,6 @@ public class HexcoreFarmingBlockEntity extends BlockEntity implements HexcoreVis
         inventory.deserialize(input.childOrEmpty("Inventory"));
         ownerUuid = input.read("Owner", UUIDUtil.CODEC).orElse(null);
         attunedCrop = input.read("AttunedCrop", Identifier.CODEC).orElse(null);
-        hasTilled = input.getBooleanOr("HasTilled", false);
         workerUuid = input.read("Worker", UUIDUtil.CODEC).orElse(null);
         try {
             activity = HexcoreActivity.valueOf(input.getStringOr("Activity", HexcoreActivity.IDLE.name()));
@@ -330,7 +328,6 @@ public class HexcoreFarmingBlockEntity extends BlockEntity implements HexcoreVis
         if (attunedCrop != null) {
             output.store("AttunedCrop", Identifier.CODEC, attunedCrop);
         }
-        output.putBoolean("HasTilled", hasTilled);
         if (workerUuid != null) {
             output.store("Worker", UUIDUtil.CODEC, workerUuid);
         }

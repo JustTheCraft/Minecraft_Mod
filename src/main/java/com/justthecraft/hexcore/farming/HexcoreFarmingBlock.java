@@ -5,10 +5,17 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 
 import com.justthecraft.hexcore.registry.ModBlockEntities;
+import com.justthecraft.hexcore.registry.ModSounds;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -77,6 +84,82 @@ public class HexcoreFarmingBlock extends Block implements EntityBlock {
             }
             be.loadFromItem(stack);
         }
+    }
+
+    @Override
+    protected InteractionResult useItemOn(
+            ItemStack stack,
+            BlockState state,
+            Level level,
+            BlockPos pos,
+            Player player,
+            InteractionHand hand,
+            BlockHitResult hit
+    ) {
+        if (!(level.getBlockEntity(pos) instanceof HexcoreFarmingBlockEntity be)) {
+            return InteractionResult.PASS;
+        }
+
+        if (!CropAttunement.isAttunable(stack.getItem())) {
+            return InteractionResult.PASS;
+        }
+
+        if (level.isClientSide()) {
+            return InteractionResult.SUCCESS;
+        }
+
+        if (be.attunedCropId().isPresent()) {
+            if (player instanceof ServerPlayer serverPlayer) {
+                serverPlayer.sendSystemMessage(
+                        Component.translatable("message.hexcore.farming.status_attuned", be.attunedCropId().get().toString()),
+                        true
+                );
+            }
+            return InteractionResult.SUCCESS;
+        }
+
+        Identifier seedId = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        be.setAttunedCrop(seedId);
+        // Turned "on" — tilling begins via bound worker on next scan
+        be.resetTillState();
+
+        if (!player.getAbilities().instabuild) {
+            stack.shrink(1);
+        }
+
+        if (level instanceof ServerLevel serverLevel) {
+            serverLevel.playSound(null, pos, ModSounds.AMBIENT.get(), SoundSource.BLOCKS, 0.4f, 1.3f);
+            serverLevel.sendParticles(
+                    ParticleTypes.ENCHANT,
+                    pos.getX() + 0.5,
+                    pos.getY() + 0.85,
+                    pos.getZ() + 0.5,
+                    20,
+                    0.3,
+                    0.25,
+                    0.3,
+                    0.02
+            );
+            serverLevel.sendParticles(
+                    ParticleTypes.HAPPY_VILLAGER,
+                    pos.getX() + 0.5,
+                    pos.getY() + 0.9,
+                    pos.getZ() + 0.5,
+                    8,
+                    0.25,
+                    0.2,
+                    0.25,
+                    0.0
+            );
+        }
+
+        if (player instanceof ServerPlayer serverPlayer) {
+            serverPlayer.sendSystemMessage(
+                    Component.translatable("message.hexcore.farming.attuned_on", Component.translatable(seedId.toLanguageKey("item"))),
+                    true
+            );
+        }
+        return InteractionResult.SUCCESS;
     }
 
     @Override

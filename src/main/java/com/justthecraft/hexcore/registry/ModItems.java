@@ -2,9 +2,8 @@ package com.justthecraft.hexcore.registry;
 
 import com.justthecraft.hexcore.HexcoreMod;
 import com.justthecraft.hexcore.item.HexcoreFarmingItem;
+import com.justthecraft.hexcore.item.HexcoreStorageItem;
 
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -17,9 +16,9 @@ public final class ModItems {
             props -> new HexcoreFarmingItem(ModBlocks.HEXCORE_FARMING.get(), props)
     );
 
-    public static final DeferredItem<BlockItem> HEXCORE_STORAGE = ITEMS.registerSimpleBlockItem(
+    public static final DeferredItem<HexcoreStorageItem> HEXCORE_STORAGE = ITEMS.registerItem(
             "hexcore_storage",
-            ModBlocks.HEXCORE_STORAGE
+            props -> new HexcoreStorageItem(ModBlocks.HEXCORE_STORAGE.get(), props)
     );
 
     private ModItems() {}
