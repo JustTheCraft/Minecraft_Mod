@@ -13,5 +13,11 @@
   "message.hexcore.farming.status_unattuned": "Unattuned",
   "message.hexcore.farming.sealed": "Inventory sealed. Extract with Hexcore: Storage.",
   "message.hexcore.storage.online": "Storage Hexcore active",
-  "message.hexcore.storage.offline": "Place above a container to activate"
+  "message.hexcore.storage.offline": "Place above a container to activate",
+  "subtitles.hexcore.ambient": "Hexcore hums",
+  "subtitles.hexcore.till": "Hexcore tills",
+  "subtitles.hexcore.launch": "Bound worker emerges",
+  "subtitles.hexcore.return": "Bound worker returns",
+  "subtitles.hexcore.harvest": "Hexcore harvests",
+  "subtitles.hexcore.transfer": "Hexcore transfers"
 }

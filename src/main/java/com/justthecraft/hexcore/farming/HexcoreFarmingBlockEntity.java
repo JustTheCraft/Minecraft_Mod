@@ -7,10 +7,12 @@ import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
 
+import com.justthecraft.hexcore.HexcoreVisuals;
 import com.justthecraft.hexcore.entity.BoundWorkerEntity;
 import com.justthecraft.hexcore.registry.ModBlockEntities;
 import com.justthecraft.hexcore.registry.ModDataComponents;
 import com.justthecraft.hexcore.registry.ModItems;
+import com.justthecraft.hexcore.registry.ModSounds;
 import com.justthecraft.hexcore.storage.OwnerIndex;
 
 import net.minecraft.core.BlockPos;
@@ -21,6 +23,7 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -30,7 +33,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.item.ItemUtil;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 
-public class HexcoreFarmingBlockEntity extends BlockEntity {
+public class HexcoreFarmingBlockEntity extends BlockEntity implements HexcoreVisuals {
     private final HexcoreInventory inventory = new HexcoreInventory(ignored -> {
         setChanged();
     });
@@ -78,6 +81,7 @@ public class HexcoreFarmingBlockEntity extends BlockEntity {
         syncToClient();
     }
 
+    @Override
     public HexcoreActivity activity() {
         return activity;
     }
@@ -86,6 +90,26 @@ public class HexcoreFarmingBlockEntity extends BlockEntity {
         this.activity = activity;
         setChanged();
         syncToClient();
+    }
+
+    @Override
+    public float tintR() {
+        return cropInfo().map(CropAttunement.CropInfo::tintR).orElse(0.45f);
+    }
+
+    @Override
+    public float tintG() {
+        return cropInfo().map(CropAttunement.CropInfo::tintG).orElse(0.7f);
+    }
+
+    @Override
+    public float tintB() {
+        return cropInfo().map(CropAttunement.CropInfo::tintB).orElse(1.0f);
+    }
+
+    @Override
+    public boolean glowing() {
+        return isOperational() && attunedCrop != null;
     }
 
     public boolean isOperational() {
@@ -160,19 +184,33 @@ public class HexcoreFarmingBlockEntity extends BlockEntity {
             be.syncToClient();
         }
 
-        // Ambient particles while operational
-        if (serverLevel.getGameTime() % 10 == 0) {
+        // Ambient particles + soft hum while operational
+        if (serverLevel.getGameTime() % 8 == 0) {
             serverLevel.sendParticles(
                     ParticleTypes.ENCHANT,
                     pos.getX() + 0.5,
                     pos.getY() + 0.85,
                     pos.getZ() + 0.5,
-                    2,
+                    4,
+                    0.25,
                     0.2,
-                    0.15,
-                    0.2,
+                    0.25,
                     0.0
             );
+            serverLevel.sendParticles(
+                    ParticleTypes.END_ROD,
+                    pos.getX() + 0.5,
+                    pos.getY() + 0.9,
+                    pos.getZ() + 0.5,
+                    1,
+                    0.15,
+                    0.1,
+                    0.15,
+                    0.0
+            );
+        }
+        if (serverLevel.getGameTime() % 80 == 0) {
+            serverLevel.playSound(null, pos, ModSounds.AMBIENT.get(), SoundSource.BLOCKS, 0.25f, 0.9f + serverLevel.getRandom().nextFloat() * 0.2f);
         }
 
         if (be.workerUuid != null) {

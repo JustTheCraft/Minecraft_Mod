@@ -44,6 +44,8 @@ Minecraft NeoForge mod adding **Hexcore: Farming** and **Hexcore: Storage** — 
 
 Requires JDK 25.
 
-## Visual gaps
+## Visuals
 
-Placeholder art: floating amethyst cube models, translucent orb worker, vanilla particles/sounds. Custom Arcane Hexcore BER / Allay mesh / unique SFX still TODO.
+In-world Hexcores use a **block-entity renderer** (floating crystalline core + shifting rune rings; crop-tint when attuned). Bound workers use the **vanilla Allay model** with a magical tint and particle trail. Sounds remapped via `hexcore` events.
+
+Remaining gaps: hand-painted Arcane textures, unique .ogg files, custom inventory icons.

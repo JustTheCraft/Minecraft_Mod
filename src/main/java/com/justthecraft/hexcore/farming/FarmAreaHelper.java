@@ -3,10 +3,11 @@ package com.justthecraft.hexcore.farming;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.justthecraft.hexcore.registry.ModSounds;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FarmlandBlock;
@@ -46,16 +47,38 @@ public final class FarmAreaHelper {
                         soilPos.getX() + 0.5,
                         soilPos.getY() + 1.05,
                         soilPos.getZ() + 0.5,
-                        2,
-                        0.2,
+                        4,
+                        0.25,
                         0.05,
-                        0.2,
+                        0.25,
                         0.0
+                );
+                level.sendParticles(
+                        ParticleTypes.ENCHANT,
+                        soilPos.getX() + 0.5,
+                        soilPos.getY() + 1.1,
+                        soilPos.getZ() + 0.5,
+                        3,
+                        0.3,
+                        0.02,
+                        0.3,
+                        0.0
+                );
+                level.sendParticles(
+                        ParticleTypes.END_ROD,
+                        soilPos.getX() + 0.5,
+                        soilPos.getY() + 1.02,
+                        soilPos.getZ() + 0.5,
+                        1,
+                        0.15,
+                        0.0,
+                        0.15,
+                        0.01
                 );
             }
         }
         if (changed > 0) {
-            level.playSound(null, center, SoundEvents.HOE_TILL, SoundSource.BLOCKS, 0.6f, 1.1f);
+            level.playSound(null, center, ModSounds.TILL.get(), SoundSource.BLOCKS, 0.75f, 1.0f);
         }
         return changed;
     }

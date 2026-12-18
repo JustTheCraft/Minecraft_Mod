@@ -2,91 +2,89 @@ package com.justthecraft.hexcore.client;
 
 import com.justthecraft.hexcore.entity.BoundWorkerEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 
+import net.minecraft.client.model.animal.allay.AllayModel;
+import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.entity.state.AllayRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
 /**
- * Placeholder Allay-like translucent orb with a soft wing flash.
- * Not Arcane-perfect — see gaps in the plan/brief.
+ * Bound worker using the vanilla Allay model/texture (Minecraft asset),
+ * tinted translucent blue-white with a soft emissive flash for rune markings.
  */
 @OnlyIn(Dist.CLIENT)
-public class BoundWorkerRenderer extends EntityRenderer<BoundWorkerEntity, BoundWorkerRenderer.State> {
-    private static final Identifier TEXTURE = Identifier.withDefaultNamespace("textures/entity/experience/experience_orb.png");
-    private static final RenderType RENDER_TYPE = RenderTypes.entityTranslucentCullItemTarget(TEXTURE);
+public class BoundWorkerRenderer extends EntityRenderer<BoundWorkerEntity, AllayRenderState> {
+    private static final Identifier ALLAY_TEXTURE = Identifier.withDefaultNamespace("textures/entity/allay/allay.png");
+    private final AllayModel model;
 
     public BoundWorkerRenderer(EntityRendererProvider.Context context) {
         super(context);
-        this.shadowRadius = 0.2f;
+        this.shadowRadius = 0.25f;
+        this.model = new AllayModel(context.bakeLayer(ModelLayers.ALLAY));
     }
 
     @Override
-    public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+    public void submit(AllayRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
         poseStack.pushPose();
-        poseStack.translate(0.0f, 0.15f, 0.0f);
-        poseStack.mulPose(camera.orientation);
-        float pulse = 0.55f + 0.1f * Mth.sin(state.ageInTicks * 0.4f);
-        poseStack.scale(pulse, pulse, pulse);
+        poseStack.scale(-1.0f, -1.0f, 1.0f);
+        poseStack.translate(0.0f, -1.501f, 0.0f);
 
-        int r = 140;
-        int g = 210;
-        int b = 255;
-        float u0 = 0.0f;
-        float u1 = 0.25f;
-        float v0 = 0.0f;
-        float v1 = 0.25f;
+        // Soft cyan-white tint (magical Allay)
+        int tint = ARGB.colorFromFloat(0.85f, 0.75f, 0.9f, 1.0f);
+        // Rune flash
+        float flash = 0.5f + 0.5f * Mth.sin(state.ageInTicks * 0.35f);
+        if (flash > 0.85f) {
+            tint = ARGB.colorFromFloat(0.95f, 0.55f, 0.45f, 1.0f); // violet flash
+        }
 
-        collector.submitCustomGeometry(poseStack, RENDER_TYPE, (pose, buffer) -> {
-            vertex(buffer, pose, -0.5f, -0.25f, r, g, b, u0, v1, state.lightCoords);
-            vertex(buffer, pose, 0.5f, -0.25f, r, g, b, u1, v1, state.lightCoords);
-            vertex(buffer, pose, 0.5f, 0.75f, r, g, b, u1, v0, state.lightCoords);
-            vertex(buffer, pose, -0.5f, 0.75f, r, g, b, u0, v0, state.lightCoords);
-        });
+        collector.submitModel(
+                this.model,
+                state,
+                poseStack,
+                RenderTypes.entityTranslucent(ALLAY_TEXTURE),
+                state.lightCoords,
+                OverlayTexture.NO_OVERLAY,
+                tint,
+                null,
+                state.outlineColor,
+                null
+        );
         poseStack.popPose();
         super.submit(state, poseStack, collector, camera);
     }
 
-    private static void vertex(
-            VertexConsumer buffer,
-            PoseStack.Pose pose,
-            float x,
-            float y,
-            int r,
-            int g,
-            int b,
-            float u,
-            float v,
-            int light
-    ) {
-        buffer.addVertex(pose, x, y, 0.0f)
-                .setColor(r, g, b, 160)
-                .setUv(u, v)
-                .setOverlay(OverlayTexture.NO_OVERLAY)
-                .setLight(light)
-                .setNormal(pose, 0.0f, 1.0f, 0.0f);
+    @Override
+    public AllayRenderState createRenderState() {
+        return new AllayRenderState();
     }
 
     @Override
-    public State createRenderState() {
-        return new State();
-    }
-
-    @Override
-    public void extractRenderState(BoundWorkerEntity entity, State state, float partialTicks) {
+    public void extractRenderState(BoundWorkerEntity entity, AllayRenderState state, float partialTicks) {
         super.extractRenderState(entity, state, partialTicks);
+        state.ageInTicks = entity.tickCount + partialTicks;
+        // Flying wing pose
+        state.walkAnimationSpeed = 0.55f;
+        state.walkAnimationPos = state.ageInTicks * 0.4f;
+        state.isDancing = false;
+        state.isSpinning = false;
+        state.holdingAnimationProgress = 0.0f;
+        state.bodyRot = entity.getYRot();
+        state.yRot = entity.getYRot();
+        state.xRot = entity.getXRot();
     }
 
-    @OnlyIn(Dist.CLIENT)
-    public static class State extends EntityRenderState {}
+    @Override
+    protected int getBlockLightLevel(BoundWorkerEntity entity, net.minecraft.core.BlockPos blockPos) {
+        return 15;
+    }
 }
