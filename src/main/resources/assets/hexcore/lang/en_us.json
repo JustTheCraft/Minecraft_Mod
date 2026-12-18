@@ -1,0 +1,8 @@
+{
+  "itemGroup.hexcore": "Hexcore",
+  "block.hexcore.hexcore_farming": "Hexcore: Farming",
+  "block.hexcore.hexcore_storage": "Hexcore: Storage",
+  "item.hexcore.hexcore_farming": "Hexcore: Farming",
+  "item.hexcore.hexcore_storage": "Hexcore: Storage",
+  "entity.hexcore.bound_worker": "Hexcore Bound Worker"
+}

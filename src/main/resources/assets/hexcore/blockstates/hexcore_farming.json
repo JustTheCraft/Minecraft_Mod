@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "hexcore:block/hexcore_farming"
+    }
+  }
+}
