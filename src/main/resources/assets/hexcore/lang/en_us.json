@@ -9,6 +9,7 @@
   "message.hexcore.farming.status_attuned": "Attuned to %s",
   "message.hexcore.farming.status_unattuned": "Unattuned — right-click with a seed to turn on",
   "message.hexcore.farming.attuned_on": "Attuned to %s — Hexcore on",
+  "message.hexcore.farming.reattuned": "Re-attuned to %s — cleared old crops",
   "message.hexcore.farming.sealed": "Inventory sealed. Extract with Hexcore: Storage.",
   "message.hexcore.storage.online": "Storage Hexcore active",
   "message.hexcore.storage.offline": "Bound container missing or invalid",
