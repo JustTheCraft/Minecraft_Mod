@@ -1,6 +1,5 @@
 package com.justthecraft.hexcore.farming;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -84,6 +83,37 @@ public class HexcoreFarmingBlockEntity extends BlockEntity implements HexcoreVis
     public void resetTillState() {
         this.scanCooldown = 0;
         setChanged();
+    }
+
+    /** Abort the bound worker mid-sortie (re-attune). */
+    public void abortWorker(ServerLevel level) {
+        if (workerUuid == null) {
+            return;
+        }
+        var entity = level.getEntity(workerUuid);
+        if (entity instanceof BoundWorkerEntity worker) {
+            worker.abortAndReturn();
+        } else if (entity != null) {
+            entity.discard();
+            workerUuid = null;
+            activity = HexcoreActivity.IDLE;
+        }
+        setChanged();
+        syncToClient();
+    }
+
+    /**
+     * Re-attune to a new crop: clear old attuned crops into inventory, abort worker, lock new seed.
+     */
+    public void reattune(ServerLevel level, Identifier newSeedId) {
+        Optional<CropAttunement.CropInfo> old = cropInfo();
+        boolean changed = attunedCrop == null || !attunedCrop.equals(newSeedId);
+        if (changed && old.isPresent()) {
+            FarmAreaHelper.clearAttunedCrops(level, worldPosition, old.get(), this::depositHarvest);
+        }
+        abortWorker(level);
+        setAttunedCrop(newSeedId);
+        resetTillState();
     }
 
     @Override
@@ -180,23 +210,23 @@ public class HexcoreFarmingBlockEntity extends BlockEntity implements HexcoreVis
             return;
         }
 
-        // Soft ambient FX only when attuned (on)
+        // Soft ambient FX only when attuned (on) — sparse rune motes
         if (be.attunedCrop != null) {
-            if (serverLevel.getGameTime() % 12 == 0) {
+            if (serverLevel.getGameTime() % 28 == 0) {
                 serverLevel.sendParticles(
                         ParticleTypes.ENCHANT,
                         pos.getX() + 0.5,
-                        pos.getY() + 0.85,
+                        pos.getY() + 0.9,
                         pos.getZ() + 0.5,
-                        2,
-                        0.2,
-                        0.15,
-                        0.2,
+                        1,
+                        0.18,
+                        0.12,
+                        0.18,
                         0.0
                 );
             }
-            if (serverLevel.getGameTime() % 100 == 0) {
-                serverLevel.playSound(null, pos, ModSounds.AMBIENT.get(), SoundSource.BLOCKS, 0.12f, 0.95f + serverLevel.getRandom().nextFloat() * 0.1f);
+            if (serverLevel.getGameTime() % 120 == 0) {
+                serverLevel.playSound(null, pos, ModSounds.AMBIENT.get(), SoundSource.BLOCKS, 0.1f, 0.95f + serverLevel.getRandom().nextFloat() * 0.1f);
             }
         }
 
@@ -226,30 +256,8 @@ public class HexcoreFarmingBlockEntity extends BlockEntity implements HexcoreVis
         }
         be.scanCooldown = 20;
 
-        List<BoundWorkerEntity.WorkTask> tasks = new ArrayList<>();
-
-        // Sequential tilling by the Allay (not instant area till)
-        List<BlockPos> till = FarmAreaHelper.findTillTargets(serverLevel, pos);
-        for (BlockPos p : till) {
-            tasks.add(new BoundWorkerEntity.WorkTask(p, BoundWorkerEntity.TaskType.TILL));
-        }
-
-        List<BlockPos> harvest = FarmAreaHelper.findHarvestTargets(serverLevel, pos, crop);
-        List<BlockPos> plant = FarmAreaHelper.findPlantTargets(serverLevel, pos, crop);
-
-        for (BlockPos p : harvest) {
-            tasks.add(new BoundWorkerEntity.WorkTask(p, BoundWorkerEntity.TaskType.HARVEST));
-        }
-        int budget = Math.max(0, 27 - tasks.size());
-        for (int i = 0; i < plant.size() && i < budget; i++) {
-            tasks.add(new BoundWorkerEntity.WorkTask(plant.get(i), BoundWorkerEntity.TaskType.PLANT));
-        }
-
-        // Cap sortie size so pathing stays responsive
-        if (tasks.size() > 27) {
-            tasks = new ArrayList<>(tasks.subList(0, 27));
-        }
-
+        // Full pass: per-block till→plant (or harvest), no mid-job return budget
+        List<BoundWorkerEntity.WorkTask> tasks = FarmAreaHelper.buildWorkPass(serverLevel, pos, crop);
         if (tasks.isEmpty()) {
             return;
         }

@@ -108,54 +108,63 @@ public class HexcoreFarmingBlock extends Block implements EntityBlock {
             return InteractionResult.SUCCESS;
         }
 
-        if (be.attunedCropId().isPresent()) {
+        Identifier seedId = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        boolean alreadySame = be.attunedCropId().filter(seedId::equals).isPresent();
+        if (alreadySame) {
             if (player instanceof ServerPlayer serverPlayer) {
                 serverPlayer.sendSystemMessage(
-                        Component.translatable("message.hexcore.farming.status_attuned", be.attunedCropId().get().toString()),
+                        Component.translatable(
+                                "message.hexcore.farming.status_attuned",
+                                Component.translatable(seedId.toLanguageKey("item"))
+                        ),
                         true
                 );
             }
             return InteractionResult.SUCCESS;
         }
 
-        Identifier seedId = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        be.setAttunedCrop(seedId);
-        // Turned "on" — tilling begins via bound worker on next scan
-        be.resetTillState();
-
-        if (!player.getAbilities().instabuild) {
-            stack.shrink(1);
-        }
-
+        boolean wasAttuned = be.attunedCropId().isPresent();
         if (level instanceof ServerLevel serverLevel) {
-            serverLevel.playSound(null, pos, ModSounds.AMBIENT.get(), SoundSource.BLOCKS, 0.4f, 1.3f);
+            // New seed: clear old harvestables into farmer inv, then lock new crop
+            be.reattune(serverLevel, seedId);
+            serverLevel.playSound(null, pos, ModSounds.AMBIENT.get(), SoundSource.BLOCKS, 0.35f, wasAttuned ? 1.15f : 1.3f);
             serverLevel.sendParticles(
                     ParticleTypes.ENCHANT,
                     pos.getX() + 0.5,
                     pos.getY() + 0.85,
                     pos.getZ() + 0.5,
-                    20,
-                    0.3,
+                    12,
                     0.25,
-                    0.3,
-                    0.02
+                    0.2,
+                    0.25,
+                    0.015
             );
             serverLevel.sendParticles(
                     ParticleTypes.HAPPY_VILLAGER,
                     pos.getX() + 0.5,
                     pos.getY() + 0.9,
                     pos.getZ() + 0.5,
-                    8,
-                    0.25,
+                    5,
                     0.2,
-                    0.25,
+                    0.15,
+                    0.2,
                     0.0
             );
+        } else {
+            be.setAttunedCrop(seedId);
+            be.resetTillState();
+        }
+
+        if (!player.getAbilities().instabuild) {
+            stack.shrink(1);
         }
 
         if (player instanceof ServerPlayer serverPlayer) {
             serverPlayer.sendSystemMessage(
-                    Component.translatable("message.hexcore.farming.attuned_on", Component.translatable(seedId.toLanguageKey("item"))),
+                    Component.translatable(
+                            wasAttuned ? "message.hexcore.farming.reattuned" : "message.hexcore.farming.attuned_on",
+                            Component.translatable(seedId.toLanguageKey("item"))
+                    ),
                     true
             );
         }

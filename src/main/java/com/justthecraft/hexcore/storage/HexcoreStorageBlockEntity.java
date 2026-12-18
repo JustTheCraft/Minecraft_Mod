@@ -135,21 +135,22 @@ public class HexcoreStorageBlockEntity extends BlockEntity implements HexcoreVis
             return;
         }
 
-        if (serverLevel.getGameTime() % 12 == 0) {
+        // Sparse conduit motes while bound — quieter than Farming's crop tint pulse
+        if (serverLevel.getGameTime() % 32 == 0) {
             serverLevel.sendParticles(
                     ParticleTypes.ENCHANT,
                     pos.getX() + 0.5,
-                    pos.getY() + 0.85,
+                    pos.getY() + 0.9,
                     pos.getZ() + 0.5,
-                    2,
-                    0.2,
-                    0.15,
-                    0.2,
+                    1,
+                    0.16,
+                    0.1,
+                    0.16,
                     0.0
             );
         }
-        if (serverLevel.getGameTime() % 100 == 0) {
-            serverLevel.playSound(null, pos, ModSounds.AMBIENT.get(), SoundSource.BLOCKS, 0.1f, 1.05f);
+        if (serverLevel.getGameTime() % 130 == 0) {
+            serverLevel.playSound(null, pos, ModSounds.AMBIENT.get(), SoundSource.BLOCKS, 0.08f, 1.05f);
         }
 
         int n = Math.max(1, OwnerIndex.activeStorageCount(serverLevel, be.ownerUuid));
@@ -223,37 +224,25 @@ public class HexcoreStorageBlockEntity extends BlockEntity implements HexcoreVis
         double tx = boundInventory.getX() + 0.5;
         double ty = boundInventory.getY() + 0.85;
         double tz = boundInventory.getZ() + 0.5;
-        int steps = 12;
+        // Thin lightning ribbon — fewer particles, clearer arc read
+        int steps = 8;
         for (int i = 0; i <= steps; i++) {
             double t = i / (double) steps;
-            // Slight arc
-            double py = y + (ty - y) * t + Math.sin(t * Math.PI) * 0.35;
+            double py = y + (ty - y) * t + Math.sin(t * Math.PI) * 0.28;
             level.sendParticles(
                     ParticleTypes.ELECTRIC_SPARK,
                     x + (tx - x) * t,
                     py,
                     z + (tz - z) * t,
                     1,
-                    0.03,
-                    0.03,
-                    0.03,
+                    0.02,
+                    0.02,
+                    0.02,
                     0.0
             );
-            if (i % 3 == 0) {
-                level.sendParticles(
-                        ParticleTypes.END_ROD,
-                        x + (tx - x) * t,
-                        py,
-                        z + (tz - z) * t,
-                        1,
-                        0.02,
-                        0.02,
-                        0.02,
-                        0.0
-                );
-            }
         }
-        level.playSound(null, worldPosition, ModSounds.TRANSFER.get(), SoundSource.BLOCKS, 0.3f, 1.15f);
+        level.sendParticles(ParticleTypes.GLOW, tx, ty, tz, 2, 0.12, 0.08, 0.12, 0.0);
+        level.playSound(null, worldPosition, ModSounds.TRANSFER.get(), SoundSource.BLOCKS, 0.25f, 1.2f);
     }
 
     private void setActivity(HexcoreActivity next) {

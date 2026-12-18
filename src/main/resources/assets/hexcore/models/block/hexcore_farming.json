@@ -1,5 +1,5 @@
 {
   "textures": {
-    "particle": "hexcore:block/hexcore_core"
+    "particle": "hexcore:block/hexcore_particle"
   }
 }
