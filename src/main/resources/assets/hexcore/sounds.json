@@ -1,0 +1,51 @@
+{
+  "ambient": {
+    "category": "block",
+    "sounds": [
+      { "type": "event", "name": "minecraft:block.amethyst_block.chime", "volume": 0.4, "pitch": 0.75 },
+      { "type": "event", "name": "minecraft:block.beacon.ambient", "volume": 0.2, "pitch": 1.35 }
+    ],
+    "subtitle": "subtitles.hexcore.ambient"
+  },
+  "till": {
+    "category": "block",
+    "sounds": [
+      { "type": "event", "name": "minecraft:item.hoe.till", "volume": 0.85, "pitch": 1.1 },
+      { "type": "event", "name": "minecraft:block.amethyst_block.resonate", "volume": 0.45, "pitch": 1.25 }
+    ],
+    "subtitle": "subtitles.hexcore.till"
+  },
+  "launch": {
+    "category": "neutral",
+    "sounds": [
+      { "type": "event", "name": "minecraft:entity.allay.ambient_without_item", "volume": 0.75, "pitch": 1.4 },
+      { "type": "event", "name": "minecraft:block.amethyst_block.chime", "volume": 0.5, "pitch": 1.55 }
+    ],
+    "subtitle": "subtitles.hexcore.launch"
+  },
+  "return": {
+    "category": "neutral",
+    "sounds": [
+      { "type": "event", "name": "minecraft:entity.allay.ambient_with_item", "volume": 0.65, "pitch": 0.85 },
+      { "type": "event", "name": "minecraft:entity.allay.item_thrown", "volume": 0.4, "pitch": 0.7 }
+    ],
+    "subtitle": "subtitles.hexcore.return"
+  },
+  "harvest": {
+    "category": "block",
+    "sounds": [
+      { "type": "event", "name": "minecraft:block.amethyst_block.hit", "volume": 0.55, "pitch": 1.65 },
+      { "type": "event", "name": "minecraft:block.crop.break", "volume": 0.4, "pitch": 1.15 }
+    ],
+    "subtitle": "subtitles.hexcore.harvest"
+  },
+  "transfer": {
+    "category": "block",
+    "sounds": [
+      { "type": "event", "name": "minecraft:entity.lightning_bolt.impact", "volume": 0.07, "pitch": 1.85 },
+      { "type": "event", "name": "minecraft:block.amethyst_block.chime", "volume": 0.55, "pitch": 1.5 },
+      { "type": "event", "name": "minecraft:block.beacon.power_select", "volume": 0.3, "pitch": 1.7 }
+    ],
+    "subtitle": "subtitles.hexcore.transfer"
+  }
+}

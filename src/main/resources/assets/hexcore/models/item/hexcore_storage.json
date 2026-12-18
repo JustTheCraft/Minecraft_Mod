@@ -1,3 +1,6 @@
 {
-  "parent": "hexcore:block/hexcore_storage"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "minecraft:item/ender_eye"
+  }
 }

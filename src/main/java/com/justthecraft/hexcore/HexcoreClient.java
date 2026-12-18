@@ -1,6 +1,8 @@
 package com.justthecraft.hexcore;
 
 import com.justthecraft.hexcore.client.BoundWorkerRenderer;
+import com.justthecraft.hexcore.client.HexcoreBlockEntityRenderer;
+import com.justthecraft.hexcore.registry.ModBlockEntities;
 import com.justthecraft.hexcore.registry.ModEntities;
 
 import net.neoforged.api.distmarker.Dist;
@@ -18,11 +20,13 @@ public class HexcoreClient {
 
     @SubscribeEvent
     static void onClientSetup(FMLClientSetupEvent event) {
-        HexcoreMod.LOGGER.info("Hexcore client setup");
+        HexcoreMod.LOGGER.info("Hexcore client setup (Arcane visuals)");
     }
 
     @SubscribeEvent
     static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.BOUND_WORKER.get(), BoundWorkerRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.HEXCORE_FARMING.get(), HexcoreBlockEntityRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.HEXCORE_STORAGE.get(), HexcoreBlockEntityRenderer::new);
     }
 }

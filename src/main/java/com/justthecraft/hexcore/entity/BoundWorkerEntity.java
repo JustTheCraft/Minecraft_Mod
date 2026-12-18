@@ -10,12 +10,12 @@ import org.jspecify.annotations.Nullable;
 import com.justthecraft.hexcore.farming.CropAttunement;
 import com.justthecraft.hexcore.farming.HexcoreFarmingBlockEntity;
 import com.justthecraft.hexcore.registry.ModEntities;
+import com.justthecraft.hexcore.registry.ModSounds;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -59,8 +59,10 @@ public class BoundWorkerEntity extends Entity {
         worker.tasks.addAll(work);
         worker.setPos(home.getX() + 0.5, home.getY() + 0.85, home.getZ() + 0.5);
         level.addFreshEntity(worker);
-        level.playSound(null, home, SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM, SoundSource.NEUTRAL, 0.5f, 1.4f);
-        level.sendParticles(ParticleTypes.END_ROD, home.getX() + 0.5, home.getY() + 0.9, home.getZ() + 0.5, 18, 0.25, 0.25, 0.25, 0.02);
+        level.playSound(null, home, ModSounds.LAUNCH.get(), SoundSource.NEUTRAL, 0.8f, 1.0f);
+        level.sendParticles(ParticleTypes.END_ROD, home.getX() + 0.5, home.getY() + 0.9, home.getZ() + 0.5, 28, 0.3, 0.3, 0.3, 0.03);
+        level.sendParticles(ParticleTypes.GLOW, home.getX() + 0.5, home.getY() + 0.9, home.getZ() + 0.5, 12, 0.2, 0.2, 0.2, 0.01);
+        level.sendParticles(ParticleTypes.FIREWORK, home.getX() + 0.5, home.getY() + 0.95, home.getZ() + 0.5, 8, 0.15, 0.15, 0.15, 0.02);
         return worker;
     }
 
@@ -141,8 +143,9 @@ public class BoundWorkerEntity extends Entity {
         if (returning || tasks.isEmpty()) {
             moveToward(homePos.getX() + 0.5, homePos.getY() + 0.7, homePos.getZ() + 0.5, 0.35);
             if (distanceToSqr(homePos.getX() + 0.5, homePos.getY() + 0.7, homePos.getZ() + 0.5) < 0.35) {
-                serverLevel.playSound(null, homePos, SoundEvents.ALLAY_AMBIENT_WITH_ITEM, SoundSource.NEUTRAL, 0.4f, 0.8f);
-                serverLevel.sendParticles(ParticleTypes.REVERSE_PORTAL, getX(), getY() + 0.2, getZ(), 12, 0.15, 0.15, 0.15, 0.01);
+                serverLevel.playSound(null, homePos, ModSounds.RETURN.get(), SoundSource.NEUTRAL, 0.7f, 1.0f);
+                serverLevel.sendParticles(ParticleTypes.REVERSE_PORTAL, getX(), getY() + 0.2, getZ(), 20, 0.2, 0.2, 0.2, 0.02);
+                serverLevel.sendParticles(ParticleTypes.GLOW, getX(), getY() + 0.25, getZ(), 10, 0.15, 0.15, 0.15, 0.01);
                 farming.onWorkerReturned();
                 discard();
             }
@@ -164,8 +167,10 @@ public class BoundWorkerEntity extends Entity {
             }
         }
 
-        if (tickCount % 3 == 0) {
-            serverLevel.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 0.2, getZ(), 1, 0.05, 0.05, 0.05, 0.0);
+        // Light trail
+        serverLevel.sendParticles(ParticleTypes.END_ROD, getX(), getY() + 0.25, getZ(), 1, 0.02, 0.02, 0.02, 0.0);
+        if (tickCount % 2 == 0) {
+            serverLevel.sendParticles(ParticleTypes.GLOW, getX(), getY() + 0.2, getZ(), 1, 0.04, 0.04, 0.04, 0.0);
         }
     }
 
@@ -190,7 +195,8 @@ public class BoundWorkerEntity extends Entity {
         if (task.type() == TaskType.PLANT) {
             if (level.getBlockState(pos).isAir() && level.getBlockState(pos.below()).is(net.minecraft.world.level.block.Blocks.FARMLAND)) {
                 level.setBlock(pos, CropAttunement.youngCrop(crop), 3);
-                level.playSound(null, pos, SoundEvents.CROP_PLANTED, SoundSource.BLOCKS, 0.5f, 1.0f);
+                level.playSound(null, pos, ModSounds.HARVEST.get(), SoundSource.BLOCKS, 0.35f, 1.35f);
+                level.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 0.4, pos.getZ() + 0.5, 4, 0.15, 0.1, 0.15, 0.0);
             }
         } else {
             if (CropAttunement.isMatureAttunedCrop(level.getBlockState(pos), crop)) {
@@ -199,9 +205,11 @@ public class BoundWorkerEntity extends Entity {
                 for (ItemStack drop : drops) {
                     farming.depositHarvest(drop);
                 }
-                level.playSound(null, pos, SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.BLOCKS, 0.35f, 1.6f);
-                level.sendParticles(ParticleTypes.CRIT, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 6, 0.2, 0.2, 0.2, 0.02);
+                level.playSound(null, pos, ModSounds.HARVEST.get(), SoundSource.BLOCKS, 0.7f, 1.0f);
+                level.sendParticles(ParticleTypes.CRIT, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 10, 0.25, 0.25, 0.25, 0.03);
+                level.sendParticles(ParticleTypes.FIREWORK, pos.getX() + 0.5, pos.getY() + 0.55, pos.getZ() + 0.5, 4, 0.1, 0.1, 0.1, 0.02);
             }
         }
     }
 }
+

@@ -7,9 +7,11 @@ import java.util.UUID;
 
 import org.jspecify.annotations.Nullable;
 
+import com.justthecraft.hexcore.HexcoreVisuals;
 import com.justthecraft.hexcore.farming.HexcoreActivity;
 import com.justthecraft.hexcore.farming.HexcoreFarmingBlockEntity;
 import com.justthecraft.hexcore.registry.ModBlockEntities;
+import com.justthecraft.hexcore.registry.ModSounds;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -19,7 +21,6 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -33,7 +34,7 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.resource.ResourceStack;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
-public class HexcoreStorageBlockEntity extends BlockEntity {
+public class HexcoreStorageBlockEntity extends BlockEntity implements HexcoreVisuals {
     private @Nullable UUID ownerUuid;
     private boolean indexed;
     private double transferDebt;
@@ -53,8 +54,29 @@ public class HexcoreStorageBlockEntity extends BlockEntity {
         setChanged();
     }
 
+    @Override
     public HexcoreActivity activity() {
         return activity;
+    }
+
+    @Override
+    public float tintR() {
+        return 0.4f;
+    }
+
+    @Override
+    public float tintG() {
+        return 0.75f;
+    }
+
+    @Override
+    public float tintB() {
+        return 1.0f;
+    }
+
+    @Override
+    public boolean glowing() {
+        return isOperational();
     }
 
     public boolean isOperational() {
@@ -84,19 +106,32 @@ public class HexcoreStorageBlockEntity extends BlockEntity {
             return;
         }
 
-        // Ambient particles
-        if (serverLevel.getGameTime() % 12 == 0) {
+        if (serverLevel.getGameTime() % 8 == 0) {
             serverLevel.sendParticles(
                     ParticleTypes.ENCHANT,
                     pos.getX() + 0.5,
                     pos.getY() + 0.85,
                     pos.getZ() + 0.5,
-                    2,
+                    4,
+                    0.25,
                     0.2,
-                    0.15,
-                    0.2,
+                    0.25,
                     0.0
             );
+            serverLevel.sendParticles(
+                    ParticleTypes.END_ROD,
+                    pos.getX() + 0.5,
+                    pos.getY() + 0.9,
+                    pos.getZ() + 0.5,
+                    1,
+                    0.15,
+                    0.1,
+                    0.15,
+                    0.0
+            );
+        }
+        if (serverLevel.getGameTime() % 80 == 0) {
+            serverLevel.playSound(null, pos, ModSounds.AMBIENT.get(), SoundSource.BLOCKS, 0.2f, 1.05f);
         }
 
         int n = Math.max(1, OwnerIndex.activeStorageCount(serverLevel, be.ownerUuid));
@@ -170,22 +205,35 @@ public class HexcoreStorageBlockEntity extends BlockEntity {
         double tx = below.getX() + 0.5;
         double ty = below.getY() + 1.0;
         double tz = below.getZ() + 0.5;
-        for (int i = 0; i <= 6; i++) {
-            double t = i / 6.0;
+        for (int i = 0; i <= 10; i++) {
+            double t = i / 10.0;
             level.sendParticles(
                     ParticleTypes.ELECTRIC_SPARK,
                     x + (tx - x) * t,
                     y + (ty - y) * t,
                     z + (tz - z) * t,
-                    1,
-                    0.02,
-                    0.02,
-                    0.02,
+                    2,
+                    0.04,
+                    0.04,
+                    0.04,
                     0.0
             );
+            if (i % 2 == 0) {
+                level.sendParticles(
+                        ParticleTypes.END_ROD,
+                        x + (tx - x) * t,
+                        y + (ty - y) * t,
+                        z + (tz - z) * t,
+                        1,
+                        0.02,
+                        0.02,
+                        0.02,
+                        0.0
+                );
+            }
         }
-        level.playSound(null, worldPosition, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.BLOCKS, 0.05f, 1.8f);
-        level.playSound(null, worldPosition, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.4f, 1.5f);
+        level.sendParticles(ParticleTypes.FIREWORK, x, y, z, 6, 0.05, 0.05, 0.05, 0.02);
+        level.playSound(null, worldPosition, ModSounds.TRANSFER.get(), SoundSource.BLOCKS, 0.65f, 1.0f);
     }
 
     private void setActivity(HexcoreActivity next) {
