@@ -1,6 +1,34 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/block",
   "textures": {
-    "all": "minecraft:block/amethyst_block"
-  }
+    "particle": "minecraft:block/amethyst_block",
+    "core": "minecraft:block/amethyst_block",
+    "rune": "minecraft:block/purple_stained_glass"
+  },
+  "elements": [
+    {
+      "from": [4, 5, 4],
+      "to": [12, 13, 12],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#core" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#core" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#core" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#core" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#core" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#core" }
+      }
+    },
+    {
+      "from": [3.5, 4.5, 3.5],
+      "to": [12.5, 13.5, 12.5],
+      "faces": {
+        "north": { "uv": [0, 0, 16, 16], "texture": "#rune" },
+        "east": { "uv": [0, 0, 16, 16], "texture": "#rune" },
+        "south": { "uv": [0, 0, 16, 16], "texture": "#rune" },
+        "west": { "uv": [0, 0, 16, 16], "texture": "#rune" },
+        "up": { "uv": [0, 0, 16, 16], "texture": "#rune" },
+        "down": { "uv": [0, 0, 16, 16], "texture": "#rune" }
+      }
+    }
+  ]
 }

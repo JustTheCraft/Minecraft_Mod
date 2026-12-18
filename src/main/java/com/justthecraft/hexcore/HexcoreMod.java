@@ -5,9 +5,11 @@ import org.slf4j.Logger;
 import com.justthecraft.hexcore.registry.ModBlockEntities;
 import com.justthecraft.hexcore.registry.ModBlocks;
 import com.justthecraft.hexcore.registry.ModCreativeTabs;
+import com.justthecraft.hexcore.registry.ModDataComponents;
 import com.justthecraft.hexcore.registry.ModEntities;
 import com.justthecraft.hexcore.registry.ModItems;
 import com.justthecraft.hexcore.registry.ModParticles;
+import com.justthecraft.hexcore.registry.ModRecipes;
 import com.justthecraft.hexcore.registry.ModSounds;
 import com.mojang.logging.LogUtils;
 
@@ -24,6 +26,7 @@ public class HexcoreMod {
     public HexcoreMod(IEventBus modEventBus, ModContainer modContainer) {
         modEventBus.addListener(this::commonSetup);
 
+        ModDataComponents.register(modEventBus);
         ModBlocks.register(modEventBus);
         ModItems.register(modEventBus);
         ModBlockEntities.register(modEventBus);
@@ -31,6 +34,7 @@ public class HexcoreMod {
         ModCreativeTabs.register(modEventBus);
         ModSounds.register(modEventBus);
         ModParticles.register(modEventBus);
+        ModRecipes.register(modEventBus);
     }
 
     private void commonSetup(FMLCommonSetupEvent event) {
