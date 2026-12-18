@@ -16,24 +16,23 @@ Minecraft NeoForge mod adding **Hexcore: Farming** and **Hexcore: Storage** — 
 ## Features
 
 ### Hexcore: Farming
-- Place above a **water source** to activate; records placer UUID
-- Tills a **9×9** of dirt/grass to farmland
-- Craft with wheat seeds / carrot / potato / beetroot seeds to **attune**; craft attuned alone to **unattune**
-- Bound worker plants, harvests mature crops, replants, deposits into sealed 27-slot inventory
-- Inventory **not** accessible by hoppers or right-click — only via Hexcore: Storage
+- Click a **water source** to place the Hexcore **above** the water (water is not removed)
+- Right-click the placed Hexcore with a seed (wheat / carrot / potato / beetroot) to **attune and turn on**
+- Bound worker **sequentially** tills a **9×9**, then plants and harvests the attuned crop
+- Sealed 27-slot inventory — extract only via Hexcore: Storage
+- Craft an attuned Farming Hexcore alone to **unattune**
 
 ### Hexcore: Storage
-- Place above a chest/barrel/hopper/other item capability inventory
+- Place anywhere; **right-click an inventory** with the item (or sneak-right-click the placed Hexcore, then right-click a container) to **bind remote transfer**
+- Magic particle arcs while transferring
 - Pulls from same-player Farming Hexcores in the **same dimension**
 - **1 stack/s** total, split evenly across that player’s Storage Hexcores
-- Lightning-arc particles while transferring
 
 ## Crafting
 
 - **Farming:** amethyst blocks + diamonds + ender pearls + water bucket
 - **Storage:** amethyst blocks + chests + hopper + ender pearls
-- **Attune:** Farming Hexcore + seed (shapeless special)
-- **Unattune:** attuned Farming Hexcore alone
+- **Unattune:** attuned Farming Hexcore alone (shapeless special)
 
 ## Development
 
@@ -46,6 +45,4 @@ Requires JDK 25.
 
 ## Visuals
 
-In-world Hexcores use a **block-entity renderer** (floating crystalline core + shifting rune rings; crop-tint when attuned). Bound workers use the **vanilla Allay model** with a magical tint and particle trail. Sounds remapped via `hexcore` events.
-
-Remaining gaps: hand-painted Arcane textures, unique .ogg files, custom inventory icons.
+Shared block-entity renderer (floating crystalline sphere + shifting rune rings). Bound workers use the vanilla Allay model with a magical tint. Sounds are quiet crystalline remaps (no Allay chatter).
